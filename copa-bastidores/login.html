@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login - Operação Copa</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: #f4f7fb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 18px;
+            width: 320px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .1);
+        }
+
+        h2 {
+            margin-top: 0
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 12px;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background: #27ae60;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        #msg {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="card">
+
+        <h2>🔐 Login</h2>
+
+        <p id="info"></p>
+
+        <input id="pin" type="password" maxlength="6" placeholder="Digite seu PIN">
+
+        <button onclick="login()">Entrar no jogo</button>
+
+        <div id="msg"></div>
+
+    </div>
+
+    <script>
+
+        const SUPABASE_URL = "https://pfjyliwsupfbuggsbwxt.supabase.co";
+        const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBmanlsaXdzdXBmYnVnZ3Nid3h0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyNjM3ODYsImV4cCI6MjA5NTgzOTc4Nn0.Kx10ql9FEmBd7S1MKuqooO-QQu777JWbUMyBwVIfmpk";
+
+
+
+        const supabaseClient = supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+        // código vindo do entry.html
+        const code = localStorage.getItem("login_code");
+
+        const info = document.getElementById("info");
+        const msg = document.getElementById("msg");
+
+        if (!code) {
+            info.innerHTML = "❌ Nenhum jogador encontrado";
+        } else {
+            info.innerHTML = `🎟 Código: <b>${code}</b>`;
+        }
+
+        async function login() {
+
+            const pin = document.getElementById("pin").value.trim();
+
+            if (!code) {
+                msg.innerHTML = "❌ Código inválido";
+                return;
+            }
+
+            if (!pin) {
+                msg.innerHTML = "❌ Digite o PIN";
+                return;
+            }
+
+            // 1. busca player
+            const { data: player, error } = await supabaseClient
+                .from("players")
+                .select("*")
+                .eq("code", code)
+                .maybeSingle();
+
+            if (error || !player) {
+                msg.innerHTML = "❌ Jogador não encontrado";
+                return;
+            }
+
+            // 2. valida PIN
+            if (player.pin !== pin) {
+                msg.innerHTML = "❌ PIN incorreto";
+                return;
+            }
+
+            // 3. cria sessão
+            localStorage.setItem("player_code", code);
+            localStorage.setItem("player_name", player.name);
+            localStorage.setItem("player_emoji", player.emoji);
+            localStorage.setItem("player_class", player.class);
+
+            msg.innerHTML = "✅ Entrando no jogo...";
+
+            // 4. entra no álbum
+            setTimeout(() => {
+                window.location.href = "album.html";
+            }, 800);
+
+        }
+
+    </script>
+
+</body>
+
+</html>

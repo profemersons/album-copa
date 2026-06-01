@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operação Copa V2</title>
+<style>
+:root{
+--bg1:#f8fbff; --bg2:#eaf6ff; --bg3:#eefcf4;
+--text:#16324a;
+}
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{
+margin:0;
+background:linear-gradient(180deg,var(--bg1),var(--bg2),var(--bg3));
+color:var(--text);
+padding-bottom:100px;
+}
+.header{
+padding:24px 18px;
+background:rgba(255,255,255,.55);
+backdrop-filter:blur(12px);
+border-bottom:1px solid rgba(255,255,255,.7);
+}
+.cover{
+text-align:center;
+padding:20px;
+margin:12px;
+border-radius:24px;
+background:rgba(255,255,255,.45);
+backdrop-filter:blur(10px);
+}
+.cover h1{margin:0;font-size:30px}
+.cover h2{margin:8px 0;font-size:18px;font-weight:normal}
+.progress{
+height:12px;background:#dbe7f2;border-radius:999px;overflow:hidden;margin-top:10px;
+}
+.fill{height:100%;width:46%;background:linear-gradient(90deg,#2f80ed,#27ae60)}
+.page{
+margin:16px 12px;
+padding:14px;
+background:rgba(255,255,255,.45);
+border-radius:22px;
+}
+.area-title{
+padding:10px;
+border-radius:14px;
+font-weight:bold;
+font-size:18px;
+margin-bottom:12px;
+}
+.grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+}
+.card,.locked{
+aspect-ratio:.72;
+border-radius:16px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+text-align:center;
+}
+.card{
+background:white;
+font-size:13px;
+}
+.card .emoji{font-size:34px}
+.locked{
+background:rgba(255,255,255,.2);
+border:2px dashed rgba(0,0,0,.15);
+font-weight:bold;
+}
+.screen{display:none}
+.screen.active{display:block}
+.bottom{
+position:fixed;left:0;right:0;bottom:0;
+display:flex;justify-content:space-around;
+background:rgba(255,255,255,.88);
+backdrop-filter:blur(12px);
+padding:10px 0;
+}
+.nav{cursor:pointer;text-align:center;font-size:14px;font-weight:bold}
+.nav .i{font-size:28px}
+</style>
+</head>
+<body>
+
+<div id="album" class="screen active">
+<div class="header">
+<b>João Silva</b><br>Informática 2A
+</div>
+
+<div class="cover">
+<h1>🏆</h1>
+<h2>OPERAÇÃO COPA<br>BASTIDORES DO MUNDO REAL</h2>
+<b>37 / 80 Figurinhas</b>
+<div class="progress"><div class="fill"></div></div>
+</div>
+
+<div id="areas"></div>
+</div>
+
+<div id="pacotes" class="screen">
+<div class="page">
+<h2>🎁 Pacotes</h2>
+<p>Pacote 1 disponível</p>
+<p>Pacote 2 disponível</p>
+<p>Pacote 3 disponível</p>
+<p><br>Aqui entra a animação de abertura futuramente.</p>
+</div>
+</div>
+
+<div id="trocas" class="screen">
+<div class="page">
+<h2>🔄 Trocas</h2>
+<p>💻 Técnico de Informática (+2)</p>
+<p>🏥 Técnico em Enfermagem (+1)</p>
+<p>📣 Social Media (+3)</p>
+</div>
+</div>
+
+<div id="ranking" class="screen">
+<div class="page">
+<h2>🏆 Ranking</h2>
+<p>🥇 Ana - 1850 pts</p>
+<p>🥈 João - 1810 pts</p>
+<p>🥉 Lucas - 1760 pts</p>
+</div>
+</div>
+
+<div id="perfil" class="screen">
+<div class="page">
+<h2>👤 Perfil</h2>
+<p>João Silva</p>
+<p>Informática 2A</p>
+<p>37 figurinhas</p>
+<p>12 trocas</p>
+</div>
+</div>
+
+<div class="bottom">
+<div class="nav" onclick="show('album')"><div class="i">📖</div>Álbum</div>
+<div class="nav" onclick="show('pacotes')"><div class="i">🎁</div>Pacotes</div>
+<div class="nav" onclick="show('trocas')"><div class="i">🔄</div>Trocas</div>
+<div class="nav" onclick="show('ranking')"><div class="i">🏆</div>Ranking</div>
+<div class="nav" onclick="show('perfil')"><div class="i">👤</div>Perfil</div>
+</div>
+
+<script>
+const areas=[
+["💻 Tecnologia da Informação","#d8ebff",8],
+["🏥 Saúde","#dff7e7",6],
+["🍽️ Gastronomia","#fff1d6",6],
+["📣 Comunicação e Marketing","#ffe7c2",6],
+["👗 Moda","#ffe1ef",5]
+];
+
+const discovered=[1,3,5,9,12,18,22];
+
+let n=1;
+const container=document.getElementById("areas");
+
+areas.forEach(a=>{
+const page=document.createElement("div");
+page.className="page";
+let html=`<div class="area-title" style="background:${a[1]}">${a[0]}</div><div class="grid">`;
+for(let i=0;i<a[2];i++){
+const id=String(n).padStart(3,"0");
+if(discovered.includes(n)){
+html+=`<div class="card"><div class="emoji">${a[0].split(" ")[0]}</div><div>#${id}</div></div>`;
+}else{
+html+=`<div class="locked"><div>?</div><div>#${id}</div></div>`;
+}
+n++;
+}
+html+="</div>";
+page.innerHTML=html;
+container.appendChild(page);
+});
+
+function show(id){
+document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+</script>
+</body>
+</html>

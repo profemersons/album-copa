@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Entrada - Operação Copa</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: #f4f7fb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 18px;
+            width: 320px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .1);
+        }
+
+        h2 {
+            margin-top: 0
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 12px;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background: #2f80ed;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        #msg {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="card">
+
+        <h2>🏆 Operação Copa</h2>
+
+        <p>Digite seu código:</p>
+
+        <input id="code" maxlength="3" placeholder="A1B">
+
+        <button onclick="entrar()">Entrar</button>
+
+        <div id="msg"></div>
+
+    </div>
+
+    <script>
+
+        const SUPABASE_URL = "https://pfjyliwsupfbuggsbwxt.supabase.co";
+        const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBmanlsaXdzdXBmYnVnZ3Nid3h0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyNjM3ODYsImV4cCI6MjA5NTgzOTc4Nn0.Kx10ql9FEmBd7S1MKuqooO-QQu777JWbUMyBwVIfmpk";
+
+
+        const supabaseClient = supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+        async function entrar() {
+
+            const code = document.getElementById("code").value.trim().toUpperCase();
+            const msg = document.getElementById("msg");
+
+            if (!code) {
+                msg.innerHTML = "❌ Digite um código";
+                return;
+            }
+
+            // 1. valida ingresso físico
+            const { data: codeData, error: codeError } = await supabaseClient
+                .from("player_codes")
+                .select("*")
+                .eq("code", code)
+                .maybeSingle();
+
+            if (codeError || !codeData) {
+                msg.innerHTML = "❌ Código inválido";
+                return;
+            }
+
+            // 2. verifica se player já existe
+            const { data: player, error: playerError } = await supabaseClient
+                .from("players")
+                .select("*")
+                .eq("code", code)
+                .maybeSingle();
+
+            if (playerError) {
+                console.log(playerError);
+                msg.innerHTML = "❌ Erro no sistema";
+                return;
+            }
+
+            // 3. fluxo de decisão
+            if (!player) {
+
+                // vai para cadastro
+                localStorage.setItem("pending_code", code);
+
+                msg.innerHTML = "✅ Código válido! Redirecionando para cadastro...";
+
+                setTimeout(() => {
+                    window.location.href = "cadastro.html";
+                }, 800);
+
+                return;
+            }
+
+            // 4. já existe player → login
+            localStorage.setItem("login_code", code);
+
+            msg.innerHTML = "🔐 Jogador encontrado! Indo para login...";
+
+            setTimeout(() => {
+                window.location.href = "login.html";
+            }, 800);
+
+        }
+
+    </script>
+
+</body>
+
+</html>
